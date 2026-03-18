@@ -1,0 +1,17 @@
+{
+  "name": "openclaw-clawgate",
+  "version": "0.1.0",
+  "description": "Experimental OpenClaw-only attestation PoC with approval-based enrollment and a minimal dark-tech verifier UI.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "bridge": "OPENCLAW_REQUIRE_BROWSER=1 node openclaw-bridge.js",
+    "bridge:relaxed": "OPENCLAW_REQUIRE_BROWSER=0 node openclaw-bridge.js",
+    "admin": "node admin.js",
+    "verify:success": "node scripts/verify-success.js",
+    "check": "node --check attestation.js && node --check registration-store.js && node --check admin.js && node --check server.js && node --check openclaw-bridge.js && node --check public/main.js && node --check public/bridge-demo.js && node --check scripts/verify-success.js"
+  }
+}
