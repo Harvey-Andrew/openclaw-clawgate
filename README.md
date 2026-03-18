@@ -1,8 +1,17 @@
 # OpenClaw Clawgate
 
-OpenClaw-only local attestation PoC for device enrollment and verifier-side challenge validation.
+[English](./README.md) | [简体中文](./README.zh-CN.md)
 
-OpenClaw Clawgate is an experimental Node.js project that demonstrates a practical "OpenClaw-only" verification path. A page unlocks only when the signer object has been injected into an eligible OpenClaw browser tab. Generic localhost signing endpoints are intentionally not exposed.
+> A gate that opens only for OpenClaw.
+
+OpenClaw Clawgate is an experimental OpenClaw-only attestation PoC for device enrollment and verifier-side challenge validation. It demonstrates a stricter local verification path where a page unlocks only after an eligible OpenClaw browser tab receives the injected signer. Generic localhost signing endpoints are intentionally not part of the default flow.
+
+It is built for people who want something more opinionated than a browser demo and more realistic than a reusable `/solve` API:
+
+- OpenClaw-only verification path
+- approval-based device enrollment
+- origin-bound challenge validation
+- minimal, public-facing dark-tech verifier UI
 
 It is designed as a public protocol skeleton for:
 
@@ -58,40 +67,67 @@ It does not claim to prevent:
 
 If you need a production security boundary, treat this repository as a starting point, not the finished design.
 
-## Quick Start
+## Usage
+
+### Requirements
+
+- Node.js 18+
+- OpenClaw CLI with the OpenClaw browser available
+
+### 1. Install and start the verifier
 
 ```bash
 cd openclaw-clawgate
 npm install
 npm start
+```
+
+This starts the verifier UI at `http://127.0.0.1:8787/`.
+
+### 2. Start the OpenClaw browser and local bridge
+
+```bash
 openclaw browser start
 npm run bridge
+```
+
+The bridge watches OpenClaw browser tabs and injects the signer into eligible pages.
+
+### 3. Open the verifier inside OpenClaw
+
+```bash
 openclaw browser open http://127.0.0.1:8787/
 ```
 
-Useful commands:
+At this point the page will do one of two things:
 
-- `http://localhost:8787/`: verifier UI that must be opened inside the OpenClaw browser
-- `npm run admin -- pending`: list devices waiting for approval
-- `npm run admin -- approve <deviceId>`: approve a device
-- `npm run verify:success`: maintainer smoke test that opens a verifier tab in the OpenClaw browser and waits for a full success flow
-- `npm run check`: syntax-level smoke checks before publishing changes
+- if the device is already approved, verification can succeed immediately
+- if the device is new, the page will submit a registration request
 
-## Enrollment Flow
+### 4. Approve a new device
 
-Clawgate defaults to administrator approval:
-
-1. The frontend waits for the injected OpenClaw signer inside an OpenClaw browser tab.
-2. If the device is unknown, the page submits `/api/claw/register`.
-3. The verifier stores the request in the pending queue.
-4. An administrator approves the device with `npm run admin -- approve <deviceId>`.
-5. The verifier accepts future attestations signed by that registered device key.
-
-For local-only development you can allow direct registration:
+If this is the first time the device is used, approve it from another terminal:
 
 ```bash
-OPENCLAW_ALLOW_SELF_REGISTER=1 npm start
+npm run admin -- pending
+npm run admin -- approve <deviceId>
 ```
+
+Then reload the page in the OpenClaw browser and verify again.
+
+### 5. Run the maintainer smoke test
+
+```bash
+npm run verify:success
+```
+
+This opens a verifier tab in the OpenClaw browser and waits for a full success flow.
+
+### Development shortcuts
+
+- `OPENCLAW_ALLOW_SELF_REGISTER=1 npm start`: skip manual approval for local development
+- `OPENCLAW_ENABLE_DEMO=1 npm start`: expose the development-only demo route at `http://127.0.0.1:8787/demo.html`
+- `npm run check`: run syntax-level smoke checks
 
 ## Development Demo
 
